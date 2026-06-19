@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚀 Cosmic Rescue</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* スペーステーマの背景 */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a1128 0%, #1a0a3d 50%, #0d1b4d 100%);
+            min-height: 100vh;
+            color: #fff;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* 星アニメーション背景 */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* ヘッダー */
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+            animation: slideDown 0.8s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .title {
+            font-size: 3.5rem;
+            font-weight: 900;
+            background: linear-gradient(120deg, #00d4ff, #7c3aed, #00d4ff);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 3s ease infinite;
+            margin-bottom: 10px;
+            text-shadow: 0 0 30px rgba(0, 212, 255, 0.3);
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #a0d4ff;
+            font-weight: 300;
+            letter-spacing: 2px;
+        }
+
+        /* メインコンテンツエリア */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        /* PDFアップロードセクション */
+        .upload-section {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            border-radius: 20px;
+            padding: 40px;
+            backdrop-filter: blur(10px);
+            animation: fadeIn 0.8s ease-out 0.2s both;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 25px;
+            color: #00d4ff;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .icon {
+            font-size: 1.8rem;
+        }
+
+        /* ファイルアップロード */
+        .upload-area {
+            border: 2px dashed rgba(0, 212, 255, 0.5);
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(0, 212, 255, 0.05);
+            margin-bottom: 20px;
+        }
+
+        .upload-area:hover {
+            border-color: #00d4ff;
+            background: rgba(0, 212, 255, 0.1);
+            transform: scale(1.02);
+        }
+
+        .upload-area.dragover {
+            border-color: #7c3aed;
+            background: rgba(124, 58, 237, 0.15);
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .upload-text {
+            font-size: 1rem;
+            color: #a0d4ff;
+            margin-bottom: 10px;
+        }
+
+        .upload-hint {
+            font-size: 0.9rem;
+            color: #7c9aff;
+            font-weight: 300;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .file-info {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(0, 212, 255, 0.1);
+            border-left: 4px solid #00d4ff;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            color: #b0e0ff;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+        }
+
+        .file-info.empty {
+            opacity: 0.5;
+            font-style: italic;
+        }
+
+        /* PDFビューアセクション */
+        .pdf-section {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(124, 58, 237, 0.3);
+            border-radius: 20px;
+            padding: 40px;
+            backdrop-filter: blur(10px);
+            animation: fadeIn 0.8s ease-out 0.4s both;
+        }
+
+        .pdf-viewer {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            min-height: 500px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(124, 58, 237, 0.2);
+        }
+
+        .pdf-canvas {
+            max-width: 100%;
+            max-height: 500px;
+        }
+
+        .pdf-controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .pdf-btn {
+            padding: 12px 20px;
+            background: linear-gradient(120deg, #7c3aed, #5b21b6);
+            border: none;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+        }
+
+        .pdf-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(124, 58, 237, 0.4);
+        }
+
+        .pdf-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .page-info {
+            text-align: center;
+            color: #a0d4ff;
+            font-size: 0.9rem;
+            margin-top: 15px;
+        }
+
+        /* ゲーム開始セクション */
+        .game-start-section {
+            grid-column: 1 / -1;
+            background: linear-gradient(120deg, rgba(0, 212, 255, 0.1), rgba(124, 58, 237, 0.1));
+            border: 2px solid rgba(124, 58, 237, 0.4);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            animation: fadeIn 0.8s ease-out 0.6s both;
+        }
+
+        .game-description {
+            font-size: 1.1rem;
+            color: #b0e0ff;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .start-button {
+            padding: 18px 50px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            background: linear-gradient(120deg, #00d4ff, #7c3aed);
+            border: none;
+            color: white;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 30px rgba(0, 212, 255, 0.3);
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .start-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .start-button:hover::before {
+            left: 100%;
+        }
+
+        .start-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(0, 212, 255, 0.5);
+        }
+
+        .start-button:active {
+            transform: translateY(-1px);
+        }
+
+        .start-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* レスポンシブ */
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .title {
+                font-size: 2.5rem;
+            }
+
+            .pdf-viewer {
+                min-height: 400px;
+            }
+
+            .pdf-canvas {
+                max-height: 400px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .title {
+                font-size: 2rem;
+            }
+
+            .subtitle {
+                font-size: 1rem;
+            }
+
+            .upload-section,
+            .pdf-section {
+                padding: 25px;
+            }
+
+            .section-title {
+                font-size: 1.2rem;
+            }
+
+            .start-button {
+                padding: 14px 30px;
+                font-size: 1.1rem;
+            }
+        }
+
+        /* ローディング */
+        .loading {
+            display: none;
+            text-align: center;
+            color: #00d4ff;
+            font-size: 1.1rem;
+            margin: 20px 0;
+        }
+
+        .loading.active {
+            display: block;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(0, 212, 255, 0.3);
+            border-top-color: #00d4ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* メッセージ */
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .message.success {
+            background: rgba(0, 255, 136, 0.15);
+            border-left: 4px solid #00ff88;
+            color: #00ff88;
+        }
+
+        .message.error {
+            background: rgba(255, 0, 100, 0.15);
+            border-left: 4px solid #ff0064;
+            color: #ff6b9d;
+        }
+
+        .message.info {
+            background: rgba(0, 212, 255, 0.15);
+            border-left: 4px solid #00d4ff;
+            color: #00d4ff;
+        }
+
+        /* ゲーム画面のスタイル */
+        #gameContainer {
+            color: #fff;
+        }
+
+        #gameContainer input[type="text"]::placeholder {
+            color: rgba(0, 212, 255, 0.5);
+        }
+
+        #gameContainer input[type="text"]:focus {
+            outline: none;
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.5);
+        }
+
+        #wordDisplay {
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+
+        @keyframes wobble {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-5deg); }
+            75% { transform: rotate(5deg); }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0px); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+    </style>
+</head>
+<body>
+    <!-- 星背景 -->
+    <div class="stars" id="starsContainer"></div>
+
+    <div class="container">
+        <!-- ヘッダー -->
+        <div class="header">
+            <h1 class="title">🚀 Cosmic Rescue</h1>
+            <p class="subtitle">Extract words from PDF and save the rocket!</p>
+        </div>
+
+        <!-- メインコンテンツ -->
+        <div class="main-content">
+            <!-- PDFアップロード -->
+            <div class="upload-section">
+                <h2 class="section-title">
+                    <span class="icon">📄</span>
+                    PDFをアップロード
+                </h2>
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">📤</div>
+                    <div class="upload-text">PDFファイルをドラッグ＆ドロップ</div>
+                    <div class="upload-hint">またはクリックして選択</div>
+                </div>
+                <input type="file" id="fileInput" accept=".pdf" />
+                <div class="file-info empty" id="fileInfo">ファイルが選択されていません</div>
+                <div class="loading" id="loadingIndicator">
+                    <span class="spinner"></span>処理中...
+                </div>
+                <div class="message" id="uploadMessage" style="display: none;"></div>
+            </div>
+
+            <!-- PDFビューア -->
+            <div class="pdf-section">
+                <h2 class="section-title">
+                    <span class="icon">👁️</span>
+                    PDFビューア
+                </h2>
+                <div class="pdf-viewer" id="pdfViewer">
+                    <div style="color: #a0d4ff; text-align: center;">
+                        <p style="font-size: 3rem; margin-bottom: 15px;">📄</p>
+                        <p>No PDF loaded</p>
+                    </div>
+                </div>
+                <div class="pdf-controls">
+                    <button class="pdf-btn" id="prevBtn" disabled>← 前ページ</button>
+                    <button class="pdf-btn" id="nextBtn" disabled>次ページ →</button>
+                </div>
+                <div class="page-info" id="pageInfo">ページ: -/-</div>
+            </div>
+        </div>
+
+        <!-- ゲーム開始 -->
+        <div class="game-start-section">
+            <h2 class="section-title" style="justify-content: center; margin-bottom: 20px;">
+                <span class="icon">🎮</span>
+                ゲームを開始
+            </h2>
+            <p class="game-description">
+                Extract English words from PDF and play Cosmic Rescue!<br>
+                Start with 5 fuel tanks. Guess letters and save the rocket from crashing!
+            </p>
+            <button class="start-button" id="startGameBtn" disabled>
+                🚀 Start Mission!
+            </button>
+        </div>
+    </div>
+
+    <!-- ゲーム画面 -->
+    <div id="gameContainer" style="display: none; position: relative; z-index: 2;">
+        <div style="max-width: 900px; margin: 40px auto; padding: 20px;">
+            <!-- ゲームヘッダー -->
+            <div style="text-align: center; margin-bottom: 40px;">
+                <h1 style="font-size: 2.5rem; color: #00d4ff; margin-bottom: 10px;">🚀 Cosmic Rescue</h1>
+                <button class="pdf-btn" id="retryBtn" style="background: linear-gradient(120deg, #ff6b6b, #ff3333); margin-top: 15px;">← Back to PDF</button>
+            </div>
+
+            <!-- ロケットステータス -->
+            <div style="background: rgba(0, 212, 255, 0.1); border: 2px solid rgba(0, 212, 255, 0.3); border-radius: 15px; padding: 30px; margin-bottom: 30px; text-align: center;">
+                <div id="rocketStatus" style="margin-bottom: 15px; color: #00d4ff;"></div>
+            </div>
+
+            <!-- ゲーム情報 -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px;">
+                <!-- 単語表示 -->
+                <div style="background: rgba(124, 58, 237, 0.1); border: 2px solid rgba(124, 58, 237, 0.3); border-radius: 15px; padding: 25px; text-align: center;">
+                    <div style="color: #a0d4ff; font-size: 0.9rem; margin-bottom: 10px;">Word to Guess</div>
+                    <div id="wordDisplay" style="font-size: 2rem; color: #00d4ff; font-weight: bold; letter-spacing: 8px; font-family: monospace;"></div>
+                </div>
+
+                <!-- 使った文字 -->
+                <div style="background: rgba(255, 107, 157, 0.1); border: 2px solid rgba(255, 107, 157, 0.3); border-radius: 15px; padding: 25px; text-align: center;">
+                    <div style="color: #a0d4ff; font-size: 0.9rem; margin-bottom: 10px;">Letters Used</div>
+                    <div id="lettersDisplay" style="font-size: 1.2rem; color: #ff6b9d; word-wrap: break-word; min-height: 40px; display: flex; align-items: center; justify-content: center;">None</div>
+                </div>
+            </div>
+
+            <!-- 入力エリア -->
+            <div style="background: rgba(0, 212, 255, 0.05); border: 2px solid rgba(0, 212, 255, 0.3); border-radius: 15px; padding: 25px; margin-bottom: 30px;">
+                <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+                    <input 
+                        type="text" 
+                        id="letterInput" 
+                        placeholder="A - Z" 
+                        maxlength="1" 
+                        style="padding: 12px 20px; font-size: 1.2rem; border: 2px solid #00d4ff; border-radius: 8px; background: rgba(0, 212, 255, 0.1); color: #00d4ff; text-transform: uppercase; text-align: center; width: 80px;"
+                    >
+                    <button class="start-button" id="guessBtn" style="padding: 12px 40px;">Guess!</button>
+                </div>
+                <div style="text-align: center; color: #a0d4ff; font-size: 0.9rem; margin-top: 15px;">Enter a letter A-Z and press Enter or click "Guess!"</div>
+            </div>
+
+            <!-- ゲームメッセージ -->
+            <div id="gameMessage" style="text-align: center; font-size: 1.2rem; color: #b0e0ff; min-height: 40px; margin-bottom: 20px;"></div>
+
+            <!-- 次の問題ボタン -->
+            <div style="text-align: center;" id="nextProblemContainer" style="display: none;">
+                <button class="start-button" id="nextProblemBtn" style="padding: 15px 50px; font-size: 1.2rem;">
+                    ➜ Next Challenge!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ゲーム音オブジェクト
+        const gameSounds = {
+            upload: new AudioContext(),
+            launch: null,
+            success: null,
+            fail: null,
+            gameOver: null,
+            victory: null
+        };
+
+        // 音声生成関数
+        function playSound(type) {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            let oscillator, gainNode;
+
+            switch(type) {
+                case 'success': // 正解音
+                    oscillator = ctx.createOscillator();
+                    gainNode = ctx.createGain();
+                    oscillator.connect(gainNode);
+                    gainNode.connect(ctx.destination);
+                    oscillator.frequency.setValueAtTime(800, ctx.currentTime);
+                    oscillator.frequency.setValueAtTime(600, ctx.currentTime + 0.1);
+                    gainNode.gain.setValueAtTime(0.3, ctx.currentTime);
+                    gainNode.gain.setValueAtTime(0, ctx.currentTime + 0.1);
+                    oscillator.start(ctx.currentTime);
+                    oscillator.stop(ctx.currentTime + 0.1);
+                    break;
+
+                case 'fail': // 失敗音
+                    oscillator = ctx.createOscillator();
+                    gainNode = ctx.createGain();
+                    oscillator.connect(gainNode);
+                    gainNode.connect(ctx.destination);
+                    oscillator.frequency.setValueAtTime(400, ctx.currentTime);
+                    oscillator.frequency.setValueAtTime(200, ctx.currentTime + 0.2);
+                    gainNode.gain.setValueAtTime(0.3, ctx.currentTime);
+                    gainNode.gain.setValueAtTime(0, ctx.currentTime + 0.2);
+                    oscillator.start(ctx.currentTime);
+                    oscillator.stop(ctx.currentTime + 0.2);
+                    break;
+
+                case 'launch': // ロケット発射音
+                    oscillator = ctx.createOscillator();
+                    gainNode = ctx.createGain();
+                    oscillator.connect(gainNode);
+                    gainNode.connect(ctx.destination);
+                    oscillator.frequency.setValueAtTime(150, ctx.currentTime);
+                    oscillator.frequency.setValueAtTime(500, ctx.currentTime + 0.3);
+                    gainNode.gain.setValueAtTime(0.3, ctx.currentTime);
+                    gainNode.gain.setValueAtTime(0, ctx.currentTime + 0.3);
+                    oscillator.start(ctx.currentTime);
+                    oscillator.stop(ctx.currentTime + 0.3);
+                    break;
+
+                case 'victory': // 勝利音
+                    oscillator = ctx.createOscillator();
+                    gainNode = ctx.createGain();
+                    oscillator.connect(gainNode);
+                    gainNode.connect(ctx.destination);
+                    oscillator.frequency.setValueAtTime(600, ctx.currentTime);
+                    oscillator.frequency.setValueAtTime(800, ctx.currentTime + 0.1);
+                    oscillator.frequency.setValueAtTime(1000, ctx.currentTime + 0.2);
+                    gainNode.gain.setValueAtTime(0.2, ctx.currentTime);
+                    gainNode.gain.setValueAtTime(0, ctx.currentTime + 0.3);
+                    oscillator.start(ctx.currentTime);
+                    oscillator.stop(ctx.currentTime + 0.3);
+                    break;
+            }
+        }
+
+        // 危機感BGM管理
+        const crisisBGM = {
+            ctx: null,
+            oscillators: [],
+            gainNodes: [],
+            isPlaying: false,
+            animationId: null
+        };
+
+        function startCrisisBGM() {
+            if (crisisBGM.isPlaying) return;
+
+            crisisBGM.ctx = new (window.AudioContext || window.webkitAudioContext)();
+            crisisBGM.isPlaying = true;
+
+            // 低音ベース（100Hz）
+            const bassosc = crisisBGM.ctx.createOscillator();
+            const basgain = crisisBGM.ctx.createGain();
+            bassosc.type = 'sine';
+            bassosc.frequency.setValueAtTime(100, crisisBGM.ctx.currentTime);
+            bassosc.connect(basgain);
+            basgain.connect(crisisBGM.ctx.destination);
+            basgain.gain.setValueAtTime(0.15, crisisBGM.ctx.currentTime);
+
+            crisisBGM.oscillators.push(bassosc);
+            crisisBGM.gainNodes.push(basgain);
+
+            bassosc.start();
+
+            // 高音警告音（300Hz + 400Hz）を交互に
+            let lastOscTime = crisisBGM.ctx.currentTime;
+            const playAlarmTone = () => {
+                if (!crisisBGM.isPlaying) return;
+
+                const frequency = Math.random() > 0.5 ? 300 : 400;
+                const alarmOsc = crisisBGM.ctx.createOscillator();
+                const alarmGain = crisisBGM.ctx.createGain();
+
+                alarmOsc.type = 'square';
+                alarmOsc.frequency.setValueAtTime(frequency, crisisBGM.ctx.currentTime);
+                alarmOsc.connect(alarmGain);
+                alarmGain.connect(crisisBGM.ctx.destination);
+
+                alarmGain.gain.setValueAtTime(0.1, crisisBGM.ctx.currentTime);
+                alarmGain.gain.exponentialRampToValueAtTime(0.01, crisisBGM.ctx.currentTime + 0.1);
+
+                alarmOsc.start(crisisBGM.ctx.currentTime);
+                alarmOsc.stop(crisisBGM.ctx.currentTime + 0.1);
+
+                crisisBGM.animationId = setTimeout(playAlarmTone, 200);
+            };
+
+            playAlarmTone();
+
+            // ベースの周波数を時間とともに変化させる
+            let time = 0;
+            const modulateBase = () => {
+                if (!crisisBGM.isPlaying) return;
+                bassosc.frequency.setValueAtTime(100 + Math.sin(time) * 20, crisisBGM.ctx.currentTime);
+                time += 0.05;
+                setTimeout(modulateBase, 50);
+            };
+            modulateBase();
+        }
+
+        function stopCrisisBGM() {
+            if (!crisisBGM.isPlaying) return;
+
+            crisisBGM.isPlaying = false;
+            clearTimeout(crisisBGM.animationId);
+
+            crisisBGM.oscillators.forEach(osc => {
+                try {
+                    osc.stop();
+                } catch (e) {}
+            });
+
+            crisisBGM.oscillators = [];
+            crisisBGM.gainNodes = [];
+
+            if (crisisBGM.ctx) {
+                try {
+                    crisisBGM.ctx.close();
+                } catch (e) {}
+            }
+        }
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+        let currentPdf = null;
+        let currentPageNum = 1;
+        let totalPages = 0;
+        let extractedWords = [];
+
+        // 星の背景生成
+        function createStars() {
+            const starsContainer = document.getElementById('starsContainer');
+            for (let i = 0; i < 50; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.width = Math.random() * 3 + 'px';
+                star.style.height = star.style.width;
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // ファイルアップロード処理
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            if (e.dataTransfer.files.length > 0) {
+                fileInput.files = e.dataTransfer.files;
+                handleFileSelect();
+            }
+        });
+
+        fileInput.addEventListener('change', handleFileSelect);
+
+        async function handleFileSelect() {
+            const file = fileInput.files[0];
+            if (!file || file.type !== 'application/pdf') {
+                showMessage('Please select a PDF file', 'error');
+                return;
+            }
+
+            document.getElementById('loadingIndicator').classList.add('active');
+            document.getElementById('fileInfo').textContent = `📁 ${file.name} (${(file.size / 1024).toFixed(2)} KB)`;
+            document.getElementById('fileInfo').classList.remove('empty');
+
+            try {
+                const arrayBuffer = await file.arrayBuffer();
+                currentPdf = await pdfjsLib.getDocument(arrayBuffer).promise;
+                totalPages = currentPdf.numPages;
+                currentPageNum = 1;
+
+                document.getElementById('nextBtn').disabled = false;
+                if (totalPages > 1) {
+                    document.getElementById('nextBtn').disabled = false;
+                }
+
+                await renderPage(1);
+                await extractWordsFromPdf();
+
+                showMessage(`✓ PDF loaded! ${totalPages} pages, ${extractedWords.length} words extracted`, 'success');
+                document.getElementById('startGameBtn').disabled = false;
+
+            } catch (error) {
+                showMessage('Failed to load PDF', 'error');
+                console.error(error);
+            } finally {
+                document.getElementById('loadingIndicator').classList.remove('active');
+            }
+        }
+
+        async function renderPage(pageNum) {
+            const page = await currentPdf.getPage(pageNum);
+            const scale = 1.5;
+            const viewport = page.getViewport({scale});
+
+            const canvas = document.createElement('canvas');
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+            canvas.className = 'pdf-canvas';
+
+            const renderContext = {
+                canvasContext: canvas.getContext('2d'),
+                viewport: viewport
+            };
+
+            await page.render(renderContext).promise;
+
+            const pdfViewer = document.getElementById('pdfViewer');
+            pdfViewer.innerHTML = '';
+            pdfViewer.appendChild(canvas);
+
+            document.getElementById('pageInfo').textContent = `ページ: ${pageNum}/${totalPages}`;
+            document.getElementById('prevBtn').disabled = pageNum === 1;
+            document.getElementById('nextBtn').disabled = pageNum === totalPages;
+
+            currentPageNum = pageNum;
+        }
+
+        document.getElementById('prevBtn').addEventListener('click', () => {
+            if (currentPageNum > 1) renderPage(currentPageNum - 1);
+        });
+
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            if (currentPageNum < totalPages) renderPage(currentPageNum + 1);
+        });
+
+        async function extractWordsFromPdf() {
+            extractedWords = [];
+            for (let i = 1; i <= totalPages; i++) {
+                const page = await currentPdf.getPage(i);
+                const textContent = await page.getTextContent();
+                const pageText = textContent.items.map(item => item.str).join(' ');
+
+                // 英単語を抽出（3文字以上）
+                const words = pageText.match(/\b[a-zA-Z]{3,}\b/g) || [];
+                extractedWords.push(...words.map(w => w.toUpperCase()));
+            }
+
+            // 重複を削除
+            extractedWords = [...new Set(extractedWords)];
+        }
+
+        function showMessage(text, type) {
+            const messageDiv = document.getElementById('uploadMessage');
+            messageDiv.className = `message ${type}`;
+            messageDiv.textContent = text;
+            messageDiv.style.display = 'block';
+            setTimeout(() => {
+                messageDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        // ゲーム開始
+        document.getElementById('startGameBtn').addEventListener('click', () => {
+            if (extractedWords.length === 0) {
+                showMessage('単語が抽出されていません', 'error');
+                return;
+            }
+
+            playSound('launch');
+
+            // ゲーム開始
+            setTimeout(() => {
+                startGame();
+            }, 300);
+        });
+
+        // ゲーム開始関数
+        let gameState = {
+            selectedWord: '',
+            guessedLetters: [],
+            life: 5,
+            gameOver: false,
+            won: false
+        };
+
+        function startGame() {
+            const selectedWord = extractedWords[Math.floor(Math.random() * extractedWords.length)];
+            gameState = {
+                selectedWord: selectedWord,
+                guessedLetters: [],
+                life: 5,
+                gameOver: false,
+                won: false
+            };
+
+            // ゲーム画面に切り替え
+            document.querySelector('.container').style.display = 'none';
+            document.getElementById('gameContainer').style.display = 'block';
+
+            updateGameDisplay();
+
+            // フォーカスを設定
+            setTimeout(() => {
+                document.getElementById('letterInput').focus();
+            }, 100);
+        }
+
+        function updateGameDisplay() {
+            const word = gameState.selectedWord;
+            const guessed = gameState.guessedLetters;
+            const display = word.split('').map(letter => guessed.includes(letter) ? letter : '_').join(' ');
+
+            document.getElementById('wordDisplay').textContent = display;
+            document.getElementById('lettersDisplay').textContent = guessed.join(', ') || 'None';
+            document.getElementById('rocketStatus').innerHTML = getRocketArt(gameState.life);
+
+            // ライフが2以下で危機感BGM開始
+            if (gameState.life <= 2 && !gameState.gameOver) {
+                if (!crisisBGM.isPlaying) {
+                    startCrisisBGM();
+                }
+            } else if (gameState.life > 2) {
+                stopCrisisBGM();
+            }
+
+            // ゲーム終了判定
+            const won = word.split('').every(letter => guessed.includes(letter));
+            const lost = gameState.life <= 0;
+
+            if (won) {
+                gameState.won = true;
+                gameState.gameOver = true;
+                stopCrisisBGM();
+                document.getElementById('gameMessage').innerHTML = '<span style="color: #00ff88; font-size: 1.3rem;">🎉 YOU WIN! Rocket Saved! 🎉</span>';
+                document.getElementById('letterInput').disabled = true;
+                document.getElementById('nextProblemContainer').style.display = 'block';
+                playSound('victory');
+            } else if (lost) {
+                gameState.gameOver = true;
+                stopCrisisBGM();
+                document.getElementById('gameMessage').innerHTML = '<span style="color: #ff6b9d; font-size: 1.3rem;">💥 GAME OVER! Word: ' + word + '</span>';
+                document.getElementById('letterInput').disabled = true;
+                document.getElementById('nextProblemContainer').style.display = 'block';
+                playSound('fail');
+            }
+        }
+
+        function getLifeIndicator(life) {
+            // 5つの燃料タンクが削られていく表現
+            const tanks = [];
+            for (let i = 0; i < 5; i++) {
+                if (i < life) {
+                    // 残っているタンク（フル）
+                    tanks.push('🔴');
+                } else {
+                    // 削られたタンク（空）
+                    tanks.push('⚫');
+                }
+            }
+            return tanks.join(' ');
+        }
+
+        function getRocketArt(life) {
+            const lifeIndicator = getLifeIndicator(life);
+            const messages = {
+                5: { text: '燃料満タン！', color: '#00d4ff', anim: 'float 2s ease-in-out infinite;' },
+                4: { text: 'ウイング破損...', color: '#ffa500', anim: 'wobble 0.6s ease-in-out infinite;' },
+                3: { text: '回転中...', color: '#ff9500', anim: 'spin 1s linear infinite;' },
+                2: { text: 'ピンチ！', color: '#ff6b9d', anim: 'shake 0.3s ease-in-out infinite;' },
+                1: { text: '危機一髪！', color: '#ff3333', anim: 'pulse 0.5s ease-in-out infinite;' },
+                0: { text: 'ロケット爆発！', color: '#ff3333', anim: 'none;' }
+            };
+
+            const msg = messages[life] || messages[0];
+            
+            return `
+                <div style="text-align: center;">
+                    <div style="font-size: 3.5rem; color: ${msg.color}; animation: ${msg.anim} margin-bottom: 15px;">
+                        🚀
+                    </div>
+                    <div style="font-size: 2.2rem; letter-spacing: 8px; color: ${msg.color}; margin-bottom: 15px; animation: ${msg.anim}">
+                        ${lifeIndicator}
+                    </div>
+                    <div style="font-size: 1.1rem; color: ${msg.color};">
+                        ${msg.text}
+                    </div>
+                </div>
+            `;
+        }
+
+        function guessLetter() {
+            const input = document.getElementById('letterInput');
+            const letter = input.value.toUpperCase().trim();
+
+            if (!letter || letter.length !== 1 || !/[A-Z]/.test(letter)) {
+                showMessage('Please enter a single letter (A-Z)', 'error');
+                input.value = '';
+                input.focus();
+                return;
+            }
+
+            if (gameState.guessedLetters.includes(letter)) {
+                showMessage('You already tried this letter!', 'info');
+                input.value = '';
+                input.focus();
+                return;
+            }
+
+            gameState.guessedLetters.push(letter);
+
+            if (gameState.selectedWord.includes(letter)) {
+                playSound('success');
+            } else {
+                playSound('fail');
+                gameState.life--;
+            }
+
+            input.value = '';
+            updateGameDisplay();
+
+            if (!gameState.gameOver) {
+                input.focus();
+            }
+        }
+
+        document.getElementById('letterInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                guessLetter();
+            }
+        });
+
+        document.getElementById('guessBtn').addEventListener('click', () => {
+            guessLetter();
+        });
+
+        document.getElementById('retryBtn').addEventListener('click', () => {
+            // BGMを停止
+            stopCrisisBGM();
+
+            document.getElementById('gameContainer').style.display = 'none';
+            document.querySelector('.container').style.display = 'block';
+            
+            // ゲーム状態をリセット
+            gameState = {
+                selectedWord: '',
+                guessedLetters: [],
+                life: 5,
+                gameOver: false,
+                won: false
+            };
+            
+            // フォーカスをリセット
+            document.getElementById('letterInput').blur();
+        });
+
+        document.getElementById('nextProblemBtn').addEventListener('click', () => {
+            // BGMを停止
+            stopCrisisBGM();
+
+            // 新しい問題を開始
+            if (extractedWords.length === 0) {
+                showMessage('No words extracted', 'error');
+                return;
+            }
+
+            const selectedWord = extractedWords[Math.floor(Math.random() * extractedWords.length)];
+            gameState = {
+                selectedWord: selectedWord,
+                guessedLetters: [],
+                life: 5,
+                gameOver: false,
+                won: false
+            };
+
+            // 「次の問題へ進む」ボタンを非表示
+            document.getElementById('nextProblemContainer').style.display = 'none';
+
+            // ゲーム画面を更新
+            updateGameDisplay();
+
+            // 入力フィールドを有効にして、フォーカスを設定
+            const input = document.getElementById('letterInput');
+            input.disabled = false;
+            input.value = '';
+            input.focus();
+
+            playSound('launch');
+        });
+
+        // 初期化
+        createStars();
+    </script>
+</body>
+</html>
